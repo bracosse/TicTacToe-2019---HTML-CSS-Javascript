@@ -1,0 +1,340 @@
+<!DOCType html>
+<html>
+<head>
+ <style>
+  .box1 {
+    width:300px;
+	height:500px;
+	float:left;
+  }
+  .table1{
+	width:300px;
+	height:300px;
+	background-image:url("table.png")
+  }
+  .box2{
+	width:300px;
+	height:300px;
+	float:left;
+  }
+  .box3{
+   margin-top:60px;
+   margin-left:60px;
+	width:200px;
+	height:200px;
+	float:left
+  }
+  .img1 {
+    width:300px;
+  }
+  td {
+   width:100px; height:100px;
+  }
+  .imgj{
+   width:90px; height:90px;
+  }
+  .tab1{
+  width:300px;
+	height:300px;
+  
+  }
+ </style>
+
+</head>
+<body onload="Initaliser()">
+ <div class="box1" id="box1">
+
+  
+ </div>
+  <div class="box3" id="box3">
+     <form name="f">
+	    <h3>Options</h3>
+	    <label><input type="radio" name="c1" id="c1" checked>Easy</label><br />
+		<label><input type="radio" name="c1" id="c2">Hard</label><br />
+		<label><input type="radio" name="c1" id="c3">Expert</label>
+	 </form>
+  
+ </div>
+ <audio id="aud" />
+</body>
+<script>
+  var T = new Array(3);
+  for(var i=0;i<3;i++) T[i] = new Array(3);
+  function Init(){
+	for(var i=0;i<3;i++){
+		for(var j=0;j<3;j++) T[i][j]="";
+	}
+  }
+ // initaliser le tableau
+  var j="X";
+  function Jouer(ligne , colonne){
+  if(Equals()==false && win("O") == false && win("X")==false){
+  clearInterval(timer);
+  document.getElementById("msg").innerHTML="";
+  
+  
+    if(T[ligne][colonne]=="") {
+	  document.getElementById("c"+ligne+""+colonne).innerHTML="<img class='imgj' src='X.png' id='img"+ligne+""+colonne+"' />";
+	  T[ligne][colonne]=j;
+	  
+	  obj="img"+ligne+""+colonne;
+	  timer=setInterval(rotation,5);
+	  
+	  var a= document.getElementById("aud");
+	   a.src="beep2.mp3";
+	   a.play();
+	  // clearInterval(timer);
+	   
+	   if(Equals()==true) {
+	    clearInterval(timer);
+	   alert(" is equals");
+	   }
+	   else{
+	   if(win("X")) {
+			document.getElementById("tab1").innerHTML="<img class='tab1' src='winner.gif' onclick='Initaliser()' />";
+			a.src="win.mp3";
+			a.play();
+		
+		}
+		else{
+		      if(document.getElementById("c1").checked) Niveau1();
+			  else{
+			   if(document.getElementById("c2").checked) {
+			   if(Niveau2()==false)Niveau1();
+			   
+			   }
+			    else{
+				if(Niveau2()==false) {
+				   if(Niveau3()==false)Niveau1();
+				
+				} 
+				
+				}
+			  
+			  }
+		
+				
+			}
+		}
+	
+	}
+	else  {
+	document.getElementById("msg").style.color="red";
+	document.getElementById("msg").innerHTML="La casse est déjà remplie!!";
+    }
+	}
+	else {
+  document.getElementById("msg").style.color="red";
+	document.getElementById("msg").innerHTML="Partie déjà terminée";
+  }
+  }
+  function win(j){
+  	var w=false;
+	var chwin="XXX";
+	if(j=="O") chwin="OOO";
+    var chd1="" , chd2="";
+	for(var i=0;i<3;i++){
+		chd1+=T[i][i];//diagonal 1
+		chd2+=T[i][2-i]; //diagonal 2
+		var chl="" , chc="";
+	    for(var j=0;j<3;j++){
+		  chl+=T[i][j]; //lignes
+		  chc+=T[j][i]; //colonnes
+		} 
+		if(chl==chwin || chc==chwin) w= true;
+	}
+	if(chd1==chwin || chd2==chwin) w= true;
+	return w;
+  }
+  function CPU(l , c){
+	if(win("X")==false){
+		document.getElementById("c"+l+""+c).innerHTML="<img class='imgj' src='O.png' />";
+        T[l][c]="O";
+		if(win("O")) alert(" CPU is win");
+	 }
+  }
+  function Equals(){
+    var check=true; //tableau est completement rempli
+	for(var i=0;i<3;i++)
+		for(var j=0;j<3;j++) if(T[i][j]=="") check=false;
+	if(check==true && win("X")==false &&  win("O")==false )	
+	return true;
+	else return false;
+  
+  }
+  
+  
+  var d=0;  //degere
+  var timer; // timer
+  var obj=null; // les ID des images a roter
+  
+  function rotation(){
+  document.getElementById(obj).style.transform="rotate("+d+"deg)";
+    d++;
+    if(d==361) {
+	  clearInterval(timer);
+	  d=0;
+	}
+  }
+
+  var ss=0;
+  function temps(){
+   ss++;
+   var s = ss%60 ;
+   var m= (ss-s)/60;
+   var tp="";
+   if(m<10) tp="0" +m+":";
+   else tp=m+":";
+   if(s<10) tp+="0"+s;
+   else tp+=tp+s;
+  document.getElementById("time").innerHTML=tp;
+  }
+  var tt = setInterval(temps,1000);
+  
+  
+  function Initaliser(){
+   ss=0;
+   Init(); //initaliser le tableau
+   // 
+   clearInterval(timer);
+   var ch= '<div class="box2">'+
+		'<img src="tictac.jpg" class="img1"/>'+
+		'<table class="table1" id="tab1">'+
+			'<tr>'+
+				'<td id="c00" Onclick="Jouer(0,0)">&nbsp;</td>'+
+				'<td id="c01" Onclick="Jouer(0,1)">&nbsp;</td>'+
+				'<td id="c02" Onclick="Jouer(0,2)">&nbsp;</td>'+
+			'</tr>'+
+			'<tr>'+
+				'<td id="c10" Onclick="Jouer(1,0)">&nbsp;</td>'+
+				'<td id="c11" Onclick="Jouer(1,1)">&nbsp;</td>'+
+				'<td id="c12" Onclick="Jouer(1,2)">&nbsp;</td>'+
+			'</tr>'+
+			'<tr>'+
+				'<td id="c20" Onclick="Jouer(2,0)">&nbsp;</td>'+
+				'<td id="c21" Onclick="Jouer(2,1)">&nbsp;</td>'+
+				'<td id="c22" Onclick="Jouer(2,2)">&nbsp;</td>'+
+			'</tr>'+
+		'</table>'+
+		'<table>'+
+		 '<tr>'+
+			'<td style="width:80px;text-align:left" id="time"></td>'+
+			'<td style="width:220px;text-align:right" id="msg"></td>'+
+		 '</tr>'+
+		'</table>'+
+   '</div>'+
+   '<div class="box3">'+
+   
+   '</div>';
+    document.getElementById("box1").innerHTML=ch;
+  }
+  function Niveau1(){
+  
+				var l , c;
+					do{
+						l = Math.floor(Math.random()*3);
+						c = Math.floor(Math.random()*3);
+					}while(T[l][c]!="");
+				CPU(l,c);
+  
+  }
+  function Niveau2(){
+    var T1 = new Array(3);
+    for(var i=0;i<3;i++) T1[i] = new Array(3);
+
+	for(var i=0;i<3;i++){
+		for(var j=0;j<3;j++) if(T[i][j]!="") T1[i][j]=T[i][j] ;
+		else T1[i][j]="?";
+	}
+	var l=-1  , c=-1 ;
+    var d1="" ,  d2="";
+	for(var i=0;i<3;i++){
+	    d1+=T1[i][i];
+		d2+=T1[i][2-i];	
+		// lignes et colonnes
+		var sl="" , sc="";
+		for(var j=0;j<3;j++){
+		
+		 sl+=T1[i][j];
+		 sc+=T1[j][i];
+		}
+		//test ligne colonne
+		if(sl=="?OO") {l=i , c=0;}
+		if(sl=="O?O") {l=i , c=1;}
+		if(sl=="OO?") {l=i , c=2;}
+		
+		if(sc=="?OO") {l=0 , c=i;}
+		if(sc=="O?O") {l=1 , c=i;}
+		if(sc=="OO?") {l=2 , c=i;}	
+	}
+	//test diagonal 1 & 2
+	    if(d1=="?OO") {l=0 , c=0;}
+		if(d1=="O?O") {l=1 , c=1;}
+		if(d1=="OO?") {l=2 , c=2;}
+		
+		if(d2=="?OO") {l=0 , c=2;}
+		if(d2=="O?O") {l=1 , c=1;}
+		if(d2=="OO?") {l=2 , c=0;}
+		 console.log(l+" " +c );
+    if(l!=-1 && c!=-1){
+	
+	   T[l][c]="O";
+	   document.getElementById("c"+l+""+c).innerHTML="<img class='imgj' src='O.png' />";
+	   if(win("O")) alert(" CPU is win");
+	 return true;
+	}
+	else return false;
+  
+  }
+  
+  function Niveau3(){
+    var T1 = new Array(3);
+    for(var i=0;i<3;i++) T1[i] = new Array(3);
+
+	for(var i=0;i<3;i++){
+		for(var j=0;j<3;j++) if(T[i][j]!="") T1[i][j]=T[i][j] ;
+		else T1[i][j]="?";
+	}
+	var l=-1  , c=-1 ;
+    var d1="" ,  d2="";
+	for(var i=0;i<3;i++){
+	    d1+=T1[i][i];
+		d2+=T1[i][2-i];	
+		// lignes et colonnes
+		var sl="" , sc="";
+		for(var j=0;j<3;j++){
+		
+		 sl+=T1[i][j];
+		 sc+=T1[j][i];
+		}
+		//test ligne colonne
+		if(sl=="?XX") {l=i , c=0;}
+		if(sl=="X?X") {l=i , c=1;}
+		if(sl=="XX?") {l=i , c=2;}
+		
+		if(sc=="?XX") {l=0 , c=i;}
+		if(sc=="X?X") {l=1 , c=i;}
+		if(sc=="XX?") {l=2 , c=i;}	
+	}
+	//test diagonal 1 & 2
+	    if(d1=="?XX") {l=0 , c=0;}
+		if(d1=="X?X") {l=1 , c=1;}
+		if(d1=="XX?") {l=2 , c=2;}
+		
+		if(d2=="?XX") {l=0 , c=2;}
+		if(d2=="X?X") {l=1 , c=1;}
+		if(d2=="XX?") {l=2 , c=0;}
+		 console.log(l+" " +c );
+    if(l!=-1 && c!=-1){
+	
+	   T[l][c]="O";
+	   document.getElementById("c"+l+""+c).innerHTML="<img class='imgj' src='O.png' />";
+	   if(win("O")) alert(" CPU is win");
+	 return true;
+	}
+	else return false;
+  
+  }
+    
+</script>
+</html>
